@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  wordpress:
+    build: .
+    container_name: wordpress_gm
+    ports:
+      - "8000:80"
+    volumes:
+      - ./app:/var/www/html/app
+    env_file:
+      - .env
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+    working_dir: /var/www/html/app
+    depends_on:
+      - database
+
+  database:
+    image: mariadb:11.4
+    container_name: wordpress_mysql_gm
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: root
+    ports:
+      - "3310:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  wpcli:
+    image: wordpress:cli-php8.3
+    container_name: wpcli_gm
+    env_file:
+      - .env
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./app:/var/www/html/app
+    working_dir: /var/www/html/app
+    depends_on:
+      - database
+      - wordpress
+
+volumes:
+  mysql_data:

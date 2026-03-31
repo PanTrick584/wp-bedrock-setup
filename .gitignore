@@ -1,0 +1,6 @@
+.env
+app/.env
+app/vendor/
+app/web/wp/
+app/web/app/uploads/
+app/web/app/cache/
